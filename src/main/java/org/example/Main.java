@@ -2,24 +2,27 @@ package org.example;
 
 
 import org.example.entity.worker.Worker;
-import org.example.entity.worker.WorkerInit;
+import org.example.queue.job.JobQueue;
+import org.example.queue.producer.JobProducer;
 import org.example.service.WorkerService;
 
-import java.util.List;
-
 public class Main {
-    public static void main(String[] args) {
-        WorkerInit worker = new WorkerInit();
+    public static void main(String[] args) throws InterruptedException {
 
-        List<Worker> workers = worker.initWorkers();
+        JobQueue queue = new JobQueue();
 
-        for (Worker w : workers) {
-            WorkerService ws = new WorkerService(w);
-            ws.start();
-        }
+        WorkerService w1 = new WorkerService(new Worker("Nathan", "Lumberjack"), queue);
+        WorkerService w2 = new WorkerService(new Worker("John", "Farmer"), queue);
 
-        for (Worker w : workers) {
-            System.out.println(w.getName() + " jobs completed: " + w.getJobMetric());
-        }
+        w1.start();
+        w2.start();
+
+        JobProducer producer = new JobProducer(queue);
+        producer.start();
+
+        producer.join();
+
+        w1.interrupt();
+        w2.interrupt();
     }
 }

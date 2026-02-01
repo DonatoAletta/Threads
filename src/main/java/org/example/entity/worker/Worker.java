@@ -22,11 +22,11 @@ public class Worker {
         return job;
     }
 
-    public synchronized void incrementCompletedJobs() {
+    public void incrementCompletedJobs() {
         this.jobMetric.incrementCompletedJobs();
     }
 
-    public synchronized int getJobMetric() {
+    public int getJobMetric() {
         return jobMetric.getCompletedJobs();
     }
 }
